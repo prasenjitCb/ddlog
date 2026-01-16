@@ -4,62 +4,55 @@ A powerful Go CLI tool for intelligent Datadog log analysis with Claude AI integ
 
 ## Features
 
-### Phase 1: Search & Analysis ✅
 - **Datadog Integration**: Search and analyze logs using the Datadog Logs API v2
 - **Local Caching**: Fast query results with intelligent TTL-based caching
 - **Flexible Querying**: Query builder with time ranges, service filters, and more
 - **Multiple Output Formats**: Table and JSON output support
 - **Color-Coded Results**: Easy-to-read color-coded log status
-
-### Phase 2: Code Correlation ✅
 - **Multi-Language Stack Trace Parsing**: Supports Go, Python, Java, and JavaScript
 - **Intelligent Code Matching**: Automatically finds source files from stack traces
 - **Error Message Search**: Searches codebase for error messages from logs
 - **Code Context Display**: Shows code snippets with surrounding context
 - **Confidence Scoring**: Scores correlation matches for relevance
-
-### Phase 3: Claude AI Integration ✅
 - **Root Cause Analysis**: AI-powered identification of issue causes
+- **Log Aggregation**: Automatic pattern detection with counts and percentages
 - **Fix Recommendations**: Specific, actionable suggestions with code examples
 - **Evidence-Based Analysis**: Links findings to logs, stack traces, and code
 - **Severity Assessment**: Automatic categorization of issue severity
 - **Service Impact Analysis**: Understanding of downstream effects
-
-### Phase 4: Advanced Features ✅
 - **AST-Based Code Analysis**: Deep Go code analysis with function inspection
 - **Claude Agent Mode**: Autonomous multi-step analysis with code correlation
 - **Call Graph Generation**: Understand function relationships and error propagation
-- **Correlate Command**: Find error messages in codebase with AST analysis
-
-### Phase 5: Multi-Service Analysis ✅
 - **Service Dependency Mapping**: Automatic detection of service-to-service calls
 - **Log-Based Tracing**: Extract dependencies from HTTP, gRPC, Kafka, and database calls
-- **Code Analysis**: Static analysis to find hardcoded service references
 - **Multiple Export Formats**: JSON, DOT (Graphviz), Mermaid, and human-readable text
 - **Dependency Visualization**: Generate visual dependency graphs
-- **Service Statistics**: Detailed metrics for each service and its dependencies
-
-### Phase 6: Git Integration ✅
 - **Remote Repository Cloning**: Automatically clone and cache git repositories
 - **Smart Caching**: Reuse cloned repositories to avoid redundant clones
 - **Authentication Support**: HTTPS tokens and SSH key authentication
-- **Cache Management**: Commands to view, list, and clean cached data
-- **Repository Metadata**: Track commits, branches, and repository information
-
-### Phase 7: Deep Analysis Mode ✅
 - **APM Integration**: Query APM traces and correlate with logs for request flow analysis
 - **Metrics Analysis**: Check service health, error rates, and latency percentiles
 - **Service Discovery**: Auto-discover microservice dependencies from codebase
 - **Git History Correlation**: Analyze recent commits, blame lines, and deployment history
-- **Multi-Dimensional Investigation**: Autonomous analysis across logs, traces, metrics, and code
 - **Cost Tracking**: Real-time tracking of Claude API costs and Datadog API usage
-- **Extended Agent Mode**: Up to 20 autonomous steps for comprehensive root cause analysis
-- **8 New Agent Actions**: APM queries, metrics, service health, git history, deployments, and more
-
-### Coming Soon
-- Additional features and enhancements based on user feedback
 
 ## Installation
+
+### Download Binary
+
+```bash
+# Mac M1/M2/M3
+curl -L [URL]/ddlog-darwin-arm64.tar.gz | tar xz
+chmod +x ddlog-darwin-arm64 && mv ddlog-darwin-arm64 /usr/local/bin/ddlog
+
+# Mac Intel
+curl -L [URL]/ddlog-darwin-amd64.tar.gz | tar xz
+chmod +x ddlog-darwin-amd64 && mv ddlog-darwin-amd64 /usr/local/bin/ddlog
+
+# Linux
+curl -L [URL]/ddlog-linux-amd64.tar.gz | tar xz
+chmod +x ddlog-linux-amd64 && mv ddlog-linux-amd64 /usr/local/bin/ddlog
+```
 
 ### Build from Source
 
@@ -182,6 +175,15 @@ ddlog analyze --query "status:error" --code-path ./backend
 # Agent mode for autonomous multi-step analysis
 ddlog analyze --query "status:error" --mode agent --code-path ./backend
 
+# Deep mode - comprehensive investigation with APM, metrics, git history
+ddlog analyze --query "status:error" --mode agent --deep --code-path ./backend
+
+# Deep mode with custom max steps
+ddlog analyze --query "timeout" --mode agent --deep --max-steps 30 --code-path ./app
+
+# Skip interactive chat prompt after analysis
+ddlog analyze --query "status:error" --mode agent --no-interactive
+
 # Custom analysis focus
 ddlog analyze --query "panic" --prompt "Focus on memory leaks and resource exhaustion"
 
@@ -301,6 +303,9 @@ Analyze Command:
   --repo string           Git repository URL to clone and analyze
   --prompt string         Custom analysis prompt for Claude
   --mode string           Analysis mode: direct, agent (default "direct")
+  --deep                  Enable deep analysis (APM, metrics, git history)
+  --max-steps int         Maximum agent steps (default: 5 normal, 20 deep)
+  --no-interactive        Skip interactive chat prompt after analysis
   -o, --output string     Output format (text, json) (default "text")
   --max-tokens int        Maximum tokens for Claude response (default 4096)
 
@@ -332,197 +337,9 @@ Cache Command:
     clear                 Clear all cache
 ```
 
-## Usage Examples
+## Example Outputs
 
-This section provides comprehensive examples organized from basic to advanced use cases.
-
-### Basic Log Search
-
-```bash
-# Search for errors in the last hour
-ddlog search --query "status:error" --from 1h
-
-# Search for specific service
-ddlog search --service api --status error --limit 50
-
-# Search with custom time range
-ddlog search --query "failed" --from "2024-01-01T00:00:00Z" --to "2024-01-01T23:59:59Z"
-
-# Output as JSON
-ddlog search --query "status:error" --output json
-
-# Disable caching for a specific query
-ddlog search --query "status:error" --no-cache
-
-# Verbose mode to see query details
-ddlog search -v --service api --from 2h
-```
-
-### Stack Trace Analysis
-
-```bash
-# Analyze a specific log with stack trace
-ddlog trace --log-id abc123 --code-path ./myapp
-
-# Find and analyze logs with stack traces
-ddlog trace --query "service:api status:error" --code-path ./backend
-
-# Output correlation results as JSON
-ddlog trace --query "status:error" --code-path ./app --output json
-
-# Analyze with verbose output
-ddlog trace -v --query "panic" --code-path ./src
-```
-
-### Error Message Correlation
-
-```bash
-# Find where an error message is generated
-ddlog correlate --error "database connection failed" --code-path ./backend
-
-# Deep analysis with AST and call graphs
-ddlog correlate --error "timeout" --code-path ./app --ast --depth 3
-
-# JSON output for programmatic use
-ddlog correlate --error "nil pointer" --code-path . --output json
-
-# Search with verbose output
-ddlog correlate -v --error "authentication failed" --code-path ./src
-```
-
-### AI Analysis - Basic
-
-```bash
-# Basic AI analysis of recent errors
-ddlog analyze --query "service:api status:error" --from 1h
-
-# Analyze with code correlation for better context
-ddlog analyze --query "status:error" --code-path ./backend --from 2h
-
-# Custom analysis focus
-ddlog analyze --query "panic" --prompt "Focus on memory leaks and resource exhaustion"
-
-# JSON output for integration
-ddlog analyze --query "status:error" --output json
-
-# Verbose mode to see progress
-ddlog analyze -v --query "database timeout" --code-path ./app
-```
-
-### AI Analysis - Agent Mode
-
-```bash
-# Agent mode for autonomous multi-step analysis
-ddlog analyze --query "status:error" --mode agent --code-path ./backend
-
-# Agent mode with custom prompt
-ddlog analyze --query "timeout" --mode agent --prompt "Focus on database issues" --code-path ./app
-
-# Agent mode with JSON output
-ddlog analyze --query "panic" --mode agent --code-path ./src --output json
-```
-
-### AI Analysis - Deep Mode (Phase 7)
-
-```bash
-# Deep analysis mode - comprehensive investigation
-ddlog analyze --query "status:error" --mode agent --deep --code-path ./backend
-
-# Deep mode with custom max steps
-ddlog analyze --query "timeout" --mode agent --deep --max-steps 30 --code-path ./app
-
-# Deep mode with verbose output (shows all agent steps and cost)
-ddlog analyze -v --query "error" --mode agent --deep --code-path ./app
-
-# Deep mode with specific model
-ddlog analyze --query "status:error" --mode agent --deep --code-path ./backend \
-  --model anthropic.claude-3-haiku-20240307-v1:0
-```
-
-### Service Dependency Mapping
-
-```bash
-# Map dependencies for a specific service
-ddlog deps --service api-gateway --from 1h
-
-# Query logs and map all service dependencies
-ddlog deps --query "status:error" --from 2h
-
-# Include code analysis for static dependencies
-ddlog deps --service api --code-path ./backend --include-code
-
-# Generate visual graph in DOT format
-ddlog deps --service api --format dot > deps.dot
-dot -Tpng deps.dot -o deps.png
-
-# Generate Mermaid diagram for documentation
-ddlog deps --service api --format mermaid > diagram.md
-
-# JSON output for integration
-ddlog deps --query "service:*" --format json
-
-# Verbose output with detailed analysis
-ddlog deps -v --service api --depth 3
-```
-
-### Remote Repository Analysis
-
-```bash
-# Analyze logs with remote repository
-ddlog analyze --query "status:error" --repo https://github.com/user/repo
-
-# Clone private repository with token (set GITHUB_TOKEN env var)
-export GITHUB_TOKEN="your_token"
-ddlog analyze --query "panic" --repo https://github.com/private/repo --mode agent
-
-# Trace command with remote repo
-ddlog trace --query "stack trace" --repo https://gitlab.com/user/project
-
-# Deep mode with remote repository
-ddlog analyze --query "error" --repo https://github.com/user/repo --mode agent --deep
-```
-
-### AWS Bedrock Examples
-
-```bash
-# Using AWS Bedrock (no ANTHROPIC_API_KEY needed)
-export USE_BEDROCK=true
-aws sso login --profile my-profile
-ddlog analyze --query "status:error" --from 2h
-
-# Using specific Claude model with Bedrock
-ddlog analyze --query "error" --mode agent --code-path ./app \
-  --model us.anthropic.claude-sonnet-4-5-20250929-v1:0
-
-# Using Claude Haiku for faster, cheaper analysis
-ddlog analyze --query "warning" --model anthropic.claude-3-haiku-20240307-v1:0
-```
-
-### Cache Management
-
-```bash
-# Show cache statistics
-ddlog cache stats
-
-# List cached repositories
-ddlog cache list
-
-# Remove repositories older than 7 days
-ddlog cache prune --older-than 7d
-
-# Dry run to see what would be removed
-ddlog cache prune --older-than 30d --dry-run
-
-# Clear all cache
-ddlog cache clear
-
-# Disable cache for a single query
-ddlog search --query "status:error" --no-cache
-```
-
-### Complete Example Outputs
-
-#### Error Correlation Output
+### Error Correlation Output
 
 ```bash
 $ ddlog correlate --error "failed to load configuration" --code-path ./cmd/ddlog --ast
@@ -556,7 +373,7 @@ Found 1 locations where this error is generated
            ... and 7 more
 ```
 
-#### AI Analysis Output
+### AI Analysis Output
 
 ```bash
 $ ddlog analyze --query "service:api status:error" --code-path ./backend
@@ -566,6 +383,18 @@ Model: claude-sonnet-4-5-20250929-v1:0
 Analyzed: 2024-12-12 20:45:32
 ================================================================================
 
+## Log Aggregation Summary
+**Total Logs Analyzed:** 150
+
+### By Status
+- error: 120 (80.0%)
+- warn: 30 (20.0%)
+
+### Top Error Patterns
+**Pattern 1:** 85 occurrences (56.7%)
+- Services: api, worker
+- Sample: `connection timeout to database`
+
 📋 Summary
 Database connection pool exhaustion causing cascading failures in the API service
 
@@ -573,18 +402,20 @@ Severity: HIGH
 
 🔍 Root Cause Analysis
 
-The issue stems from improper connection pool management in the database layer.
-The application is not releasing connections back to the pool after use, leading
-to exhaustion under moderate load.
+Based on 85 occurrences (56.7% of logs) of connection timeout errors across
+api and worker services, the issue stems from improper connection pool management
+in the database layer. The application is not releasing connections back to the
+pool after use, leading to exhaustion under moderate load.
 
 Confidence: 85%
 Category: bug
 
 📊 Evidence:
-  1. [log] Multiple "connection pool timeout" errors in logs
+  1. [aggregation] 85 occurrences of connection timeout pattern (56.7% of total)
+  2. [log] Multiple "connection pool timeout" errors in logs
      Source: api-service:234
-  2. [stack_trace] Goroutine leak in database/connection.go
-  3. [code] Missing defer db.Close() in query handlers
+  3. [stack_trace] Goroutine leak in database/connection.go
+  4. [code] Missing defer db.Close() in query handlers
 
 💡 Recommendations
 
@@ -602,19 +433,15 @@ Category: bug
    Fix missing connection cleanup
 
    Before:
-   ```
    conn := db.GetConnection()
    result := conn.Query(sql)
    return result
-   ```
 
    After:
-   ```
    conn := db.GetConnection()
    defer conn.Close()
    result := conn.Query(sql)
    return result
-   ```
 
    Why: Ensures connections are always returned to pool
 
@@ -622,7 +449,7 @@ Category: bug
    Temporarily increase max_connections while fixing leaks
 ```
 
-#### Deep Mode Analysis Output
+### Deep Mode Analysis Output
 
 ```bash
 $ ddlog analyze --query "status:error" --mode agent --deep --code-path ./backend
@@ -705,9 +532,10 @@ Evidence:
     - read_full_file: 1
 
 ================================================================================
+Would you like to continue with interactive chat for follow-up questions? [y/N]:
 ```
 
-#### Dependency Mapping Output
+### Dependency Mapping Output
 
 ```bash
 $ ddlog deps --service api --from 1h
@@ -750,7 +578,7 @@ To generate a visual graph:
   ddlog deps --service api --format mermaid > diagram.md
 ```
 
-#### Cache Statistics Output
+### Cache Statistics Output
 
 ```bash
 $ ddlog cache stats
@@ -771,28 +599,6 @@ $ ddlog cache stats
   Total Size: 42.8 MB
   Oldest: github.com/user/repo (2 days ago)
   Newest: gitlab.com/user/project (1h ago)
-```
-
-### Output Format Examples
-
-```bash
-# Table output (default)
-ddlog search --query "status:error"
-
-# JSON output for programmatic use
-ddlog search --query "status:error" --output json
-
-# Process JSON with jq
-ddlog search --query "status:error" --output json | jq '.logs[] | {service, message}'
-
-# JSON output for AI analysis
-ddlog analyze --query "status:error" --output json > analysis.json
-
-# DOT format for dependency graphs
-ddlog deps --service api --format dot > deps.dot
-
-# Mermaid format for documentation
-ddlog deps --service api --format mermaid > diagram.md
 ```
 
 ## AI Provider Support
@@ -848,6 +654,51 @@ aws bedrock list-foundation-models --region us-east-1 \
   --output table
 ```
 
+## Cache Management
+
+The tool automatically caches log queries and cloned repositories to improve performance. Cache files are stored in `~/.cache/ddlog/` by default.
+
+```bash
+# Show cache statistics
+ddlog cache stats
+
+# List cached repositories
+ddlog cache list
+
+# Remove repositories older than 7 days
+ddlog cache prune --older-than 7d
+
+# Dry run to see what would be removed
+ddlog cache prune --older-than 30d --dry-run
+
+# Clear all cache
+ddlog cache clear
+
+# Disable cache for a single query
+ddlog search --query "status:error" --no-cache
+```
+
+## Troubleshooting
+
+### AWS Credentials Error
+```
+Error: no EC2 IMDS role found
+```
+**Fix**: Set AWS profile and login:
+```bash
+export AWS_PROFILE=your-profile-name
+aws sso login
+```
+
+### Datadog API Error
+```
+Error: 403 Forbidden
+```
+**Fix**: Verify both `DD_API_KEY` and `DD_APP_KEY` are set correctly.
+
+### No Logs Found
+**Fix**: Check your query syntax and time range. Use `-v` for verbose output.
+
 ## Architecture
 
 ```
@@ -877,23 +728,7 @@ make lint           # Run linter
 make clean          # Clean build artifacts and cache
 ```
 
-### Project Structure
-
-- **cmd/ddlog/**: Command-line interface implementation
-- **internal/**: Private application code
-  - **datadog/**: Datadog API client wrapper
-  - **cache/**: File-based caching with TTL management
-  - **config/**: Configuration loading and validation
-- **pkg/**: Public reusable packages
-  - **models/**: Shared data structures
-- **test/**: Test files
-  - **integration/**: Integration tests
-
 ### Testing
-
-The project includes comprehensive integration tests that verify end-to-end functionality without requiring live API access.
-
-#### Running Tests
 
 ```bash
 # Run all tests
@@ -904,116 +739,8 @@ go test -v ./test/integration/...
 
 # Run specific test suite
 go test -v ./test/integration/ -run TestSearchCommand
-
-# Run with timeout
-go test -v ./test/integration/... -timeout 30s
 ```
-
-#### Test Structure
-
-**Mock Servers** (`test/integration/testutil/mock_server.go`):
-- `MockDatadogServer()` - Simulates Datadog Logs API v2
-- `MockAnthropicServer()` - Simulates Claude API with structured responses
-
-**Test Suites**:
-- `search_test.go` - Tests Datadog log search functionality
-- `analyze_test.go` - Tests AI-powered analysis (direct and agent modes)
-- `correlate_test.go` - Tests code correlation, AST analysis, and stack trace parsing
-- `git_test.go` - Tests git repository operations and caching
-
-**What's Tested**:
-- Datadog API integration with mock responses
-- Claude AI analysis with both Anthropic and Bedrock providers
-- Multi-language stack trace parsing (Go, Python, Java, JavaScript)
-- Code correlation and confidence scoring
-- AST-based function analysis
-- Call graph generation
-- Error message search in codebase
-- Git repository caching and cleanup
-
-#### Writing Tests
-
-Integration tests use mock servers to avoid external dependencies:
-
-```go
-func TestYourFeature(t *testing.T) {
-    // Setup mock servers
-    mockDD := testutil.MockDatadogServer()
-    defer mockDD.Close()
-
-    mockClaude := testutil.MockAnthropicServer()
-    defer mockClaude.Close()
-
-    // Create clients pointed at mocks
-    ddClient, _ := datadog.NewClient("test-key", "test-app", "datadoghq.com")
-    ddClient.SetHost(mockDD.URL)
-
-    claudeClient, _ := ai.NewClient("test-key", "model")
-    claudeClient.SetBaseURL(mockClaude.URL)
-
-    // Run your test...
-}
-```
-
-## Roadmap
-
-### Phase 1: Foundation ✅ (Completed)
-- [x] Configuration management with env vars
-- [x] Datadog Logs API v2 integration
-- [x] Local file caching with TTL
-- [x] Search command with query builder
-- [x] Table and JSON output formats
-
-### Phase 2: Code Analysis ✅ (Completed)
-- [x] Multi-language stack trace parser (Go, Python, Java, JS)
-- [x] Code searcher with .gitignore support
-- [x] Log-to-code correlation with confidence scoring
-- [x] Trace command with context display
-
-### Phase 3: Claude Integration ✅ (Completed)
-- [x] Claude API client with Anthropic API v2
-- [x] Intelligent prompt templates for different analysis types
-- [x] Analyze command with direct mode
-- [x] AI-powered root cause analysis
-- [x] Fix recommendations with code examples
-- [x] Evidence-based explanations
-- [x] Severity and impact assessment
-
-### Phase 4: Advanced Features ✅ (Completed)
-- [x] AST analyzer for Go code
-- [x] Claude agent mode with multi-step orchestration
-- [x] Deep code correlation with confidence scoring
-- [x] Correlate command with AST analysis
-- [x] Call graph generation for function tracing
-
-### Phase 5: Multi-Service Analysis ✅ (Completed)
-- [x] Dependency tracer with log parsing
-- [x] Dependency graph builder with multiple formats
-- [x] Service dependency mapping
-- [x] Graph visualization (DOT, Mermaid, JSON)
-- [x] Code walker for static analysis
-- [x] Service statistics and metrics
-
-### Phase 6: Git Integration ✅ (Completed)
-- [x] Git clone operations with go-git
-- [x] Remote repository analysis support
-- [x] Cache management commands (stats, list, prune, clear)
-- [x] Smart repository caching
-- [x] Authentication support (HTTPS, SSH)
-- [x] Repository metadata tracking
-
-## Cache Management
-
-The tool automatically caches log queries and cloned repositories to improve performance. Cache files are stored in `~/.cache/ddlog/` by default. See the [Usage Examples](#usage-examples) section for cache management commands and output examples.
-
-## Contributing
-
-This is an early-stage project. Future contributions will be welcome once the core features are complete.
 
 ## License
 
-TBD
-
-## Support
-
-For issues and feature requests, please contact the maintainer or refer to the project documentation.
+Internal use only.
